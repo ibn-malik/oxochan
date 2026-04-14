@@ -1,9 +1,10 @@
-use crate::models::Thread;
+use crate::models;
 use std::{collections::HashMap, sync::Arc};
 use tokio::sync::RwLock;
 
+#[derive(Clone, Debug)]
 pub(crate) struct State {
-    pub(crate) db: Arc<RwLock<HashMap<u32, Thread>>>,
+    pub(crate) db: models::Db,
 }
 
 impl State {

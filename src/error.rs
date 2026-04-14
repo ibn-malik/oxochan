@@ -1,6 +1,32 @@
-use crate::models::AppError;
 use axum::{Json, http::StatusCode, response};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub(crate) enum Error {
+    #[error("could not parse config: {0}")]
+    Config(#[from] config::ConfigError),
+
+    #[error("could not serve app: {0}")]
+    Io(#[from] std::io::Error),
+
+    #[error(transparent)]
+    App(#[from] AppError),
+}
+
+#[derive(Clone, Debug, Error, Deserialize, Serialize)]
+pub(crate) enum AppError {
+    #[error("resource not found")]
+    NotFound,
+
+    #[error("bad request: {0}")]
+    BadRequest(String),
+
+    #[error("internal server error")]
+    Internal,
+}
+
+pub(crate) type Result<T> = core::result::Result<T, Error>;
 
 #[derive(Serialize)]
 pub(crate) struct Response {
