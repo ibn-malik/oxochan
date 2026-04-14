@@ -1,5 +1,6 @@
 pub(crate) mod api;
 pub(crate) mod config;
+pub(crate) mod db;
 pub(crate) mod error;
 pub(crate) mod models;
 pub(crate) mod state;
@@ -12,6 +13,14 @@ use tracing_subscriber::{
 
 #[tokio::main]
 async fn main() -> error::Result<()> {
+    let config = config::Config::load()?;
+
+    let res = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(5)
+        .connect_with(config.database.cx_opts)
+        .await;
+    let _pool = res.map_err(error::Error::Startup)?;
+
     let config = config::Config::load()?;
 
     let state = state::State::new();

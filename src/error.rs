@@ -7,6 +7,12 @@ pub(crate) enum Error {
     #[error("could not parse config: {0}")]
     Config(#[from] config::ConfigError),
 
+    #[error("could not connect to database: {0}")]
+    Startup(#[source] sqlx::Error),
+
+    #[error("could not execute database statement: {0}")]
+    Db(#[source] sqlx::Error),
+
     #[error("could not serve app: {0}")]
     Io(#[from] std::io::Error),
 
